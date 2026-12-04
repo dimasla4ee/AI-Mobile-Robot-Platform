@@ -1,0 +1,45 @@
+platform:
+  hardware: NVIDIA Jetson Orin NX 16GB
+  architecture: aarch64
+
+os:
+  distribution: Ubuntu
+  version: "24.04"
+  jetpack: "7.2.1"
+  jetson_linux: "39.2.1"
+
+robotics:
+  framework: ROS2
+  distribution: jazzy
+  middleware: rmw_fastrtps_cpp
+
+evelopment:
+  python: "3.12"
+  cpp_standard: "17"
+  build_system: colcon
+  cmake: "3.x"
+
+containers:
+  engine: Docker
+  compose: "v2"
+  runtime: nvidia
+  build_system: buildx
+
+ai:
+  cuda: "13.2.2"
+  tensorrt: "10.16.2"
+
+architectures:
+  development: linux/amd64
+  deployment: linux/arm64
+
+verified:
+  date: "2026-12-04"
+  host_os: "Ubuntu 24.04.5 LTS"
+  kernel: "6.8.0-151-generic"
+  docker_engine: "29.10.1"
+  docker_compose: "v5.8.1"                        # Compose v2
+  docker_buildx: "v0.39.1"
+  nvidia_container_toolkit: "not installed yet"
+  base_image: "ros:jazzy-ros-base-noble"
+  base_image_digest: ""

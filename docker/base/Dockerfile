@@ -9,7 +9,7 @@ ARG HOST_GID=1000
 LABEL org.opencontainers.image.title="ai-robot/base" \
     org.opencontainers.image.description="Base image for AI Mobile Robot Platform" \
     org.opencontainers.image.version="${VERSION}" \
-    org.opencontainers.image.souce="https://github.com/dimasla4ee/AI-Mobile-Robot-Platform"
+    org.opencontainers.image.source="https://github.com/dimasla4ee/AI-Mobile-Robot-Platform"
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends \

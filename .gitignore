@@ -1,2 +1,10 @@
 .DS_Store
 ._.DS_Store
+
+data/*
+!data/.gitkeep
+logs/*
+!logs/.gitkeep
+
+__pycache__/
+*.pyc

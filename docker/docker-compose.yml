@@ -1,0 +1,30 @@
+name: robot-platform
+
+services:
+  robot-ros2:
+    image: ai-robot/ros2:${IMAGE_TAG:-1.0.0}
+    container_name: robot-ros2
+    env_file:
+      - ../config/environment.env
+    network_mode: host
+    ipc: host
+    init: true
+    volumes:
+      - ../data:/data
+      - ../logs:/logs
+      - ../config/robot.yaml:/etc/robot/robot.yaml:ro
+    
+  robot-core:
+    image: ai-robot/applications:${IMAGE_TAG:-1.0.0}
+    container_name: robot-core
+    env_file:
+      - ../config/environment.env
+    network_mode: host
+    ipc: host
+    init: true
+    volumes:
+      - ../data:/data
+      - ../logs:/logs
+      - ../config/robot.yaml:/etc/robot/robot.yaml:ro
+    depends_on:
+      - robot-ros2

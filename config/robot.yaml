@@ -1,0 +1,4 @@
+robot:
+  name: ai-mobile-robot
+  id: robot-01
+  namespace: /robot

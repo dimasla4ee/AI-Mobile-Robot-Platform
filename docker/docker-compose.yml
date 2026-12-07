@@ -13,7 +13,7 @@ services:
       - ../data:/data
       - ../logs:/logs
       - ../config/robot.yaml:/etc/robot/robot.yaml:ro
-    
+
   robot-core:
     image: ai-robot/applications:${IMAGE_TAG:-1.0.0}
     container_name: robot-core

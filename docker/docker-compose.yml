@@ -9,6 +9,21 @@ services:
     network_mode: host
     ipc: host
     init: true
+    healthcheck:
+      test:
+        - CMD
+        - /entrypoint.sh
+        - python3
+        - -c
+        - >-
+          import time, rclpy; rclpy.init(); n = rclpy.create_node('_health');   
+          time.sleep(2); names = [name for name, _ in n.get_node_names_and_namespaces()];
+          rclpy.shutdown(); raise SystemExit(0 if 'listener' in names else 'listener не найден, узлы: ' + ', '.join(names))
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+      start_interval: 3s
     volumes:
       - ../data:/data
       - ../logs:/logs
@@ -22,9 +37,25 @@ services:
     network_mode: host
     init: true
     ipc: host
+    healthcheck:
+      test:
+        - CMD
+        - /entrypoint.sh
+        - python3
+        - -c
+        - >-
+          import time, rclpy; rclpy.init(); n = rclpy.create_node('_health');
+          time.sleep(2); names = [name for name, _ in n.get_node_names_and_namespaces()];
+          rclpy.shutdown(); raise SystemExit(0 if 'listener' in names else 'listener не найден, узлы: ' + ', '.join(names))
+      interval: 15s
+      timeout: 10s
+      retries: 3
+      start_period: 15s
+      start_interval: 3s
     volumes:
       - ../data:/data
       - ../logs:/logs
       - ../config/robot.yaml:/etc/robot/robot.yaml:ro
     depends_on:
-      - robot-ros2
+      robot-ros2:
+        condition: service_healthy

@@ -101,6 +101,7 @@ echo "=== ROS 2 ==="
 if [ -z "$(compose ps -q robot-ros2)" ]; then
     echo "  Контейнер robot-ros2 не запущен, статус ROS 2 недоступен"
 else
-    compose_exec robot-ros2 /entrypoint.sh python3 -c "$ROS2_PROBE" 2>&1 | sed 's/^/    /' \
+    compose_exec robot-ros2 /entrypoint.sh python3 -c \
+        'import sys, textwrap; exec(textwrap.dedent(sys.argv[1]))' "$ROS2_PROBE" 2>&1 | sed 's/^/    /' \
         || echo "    не удалось получить статус ROS 2"
 fi

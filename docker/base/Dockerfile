@@ -1,4 +1,4 @@
-ARG ROS_IMAGE=ros:jazzy-ros-base-noble
+ARG ROS_IMAGE=ros:jazzy-ros-base-noble@sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c
 FROM ${ROS_IMAGE}
 
 ARG DEBIAN_FRONTEND=noninteractive

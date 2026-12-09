@@ -30,7 +30,6 @@ ai:
   tensorrt: "10.16.2"
 
 architectures:
-  development: linux/amd64
   deployment: linux/arm64
 
 verified:
@@ -42,4 +41,6 @@ verified:
   docker_buildx: "v0.39.1"
   nvidia_container_toolkit: "not installed yet"
   base_image: "ros:jazzy-ros-base-noble"
-  base_image_digest: ""
+  base_image_digest: "sha256:c7f97b40c5f31c00622bad14535a1fda6cc4d650f3c4c1b21e898cb68e68f75c"
+  development: linux/amd64
+  host_arch: "aarch64"

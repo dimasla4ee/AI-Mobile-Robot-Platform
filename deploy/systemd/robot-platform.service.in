@@ -1,0 +1,20 @@
+# Автозапуск платформы robot-platform через systemd.
+# Шаблон юнита: пути к репозиторию подставляет scripts/install-service.sh.
+# Установленный юнит не редактируй — переустанови его скриптом.
+
+[Unit]
+Description=AI Mobile Robot Platform (Docker Compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+EnvironmentFile=-/etc/default/robot-platform
+ExecStart="@ROOT_DIR@/scripts/start.sh"
+ExecStop=-"@ROOT_DIR@/scripts/stop.sh"
+TimeoutStartSec=300
+
+[Install]
+WantedBy=multi-user.target

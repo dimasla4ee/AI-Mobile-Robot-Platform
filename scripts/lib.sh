@@ -7,6 +7,7 @@ COMPOSE_FILE="${ROOT_DIR}/docker/docker-compose.yml"
 SERVICES=(robot-ros2 robot-core)
 
 export IMAGE_TAG="${IMAGE_TAG:-1.0.0}"
+export LC_ALL=C.UTF-8
 
 IMAGES=(base ros2 applications)
 
@@ -31,4 +32,11 @@ compose() {
 
 image_exists() {
     docker image inspect "$1" >/dev/null 2>&1
+}
+
+compose_exec() {
+    local service="$1"
+    shift
+    timeout -k 5 "${EXEC_TIMEOUT:-15}" \
+        docker compose -f "$COMPOSE_FILE" exec -T "$service" "$@" </dev/null
 }

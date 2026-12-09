@@ -7,6 +7,7 @@ services:
     env_file:
       - ../config/environment.env
     network_mode: host
+    ipc: host
     init: true
     volumes:
       - ../data:/data
@@ -20,6 +21,7 @@ services:
       - ../config/environment.env
     network_mode: host
     init: true
+    ipc: host
     volumes:
       - ../data:/data
       - ../logs:/logs

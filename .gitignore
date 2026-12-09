@@ -5,6 +5,7 @@ data/*
 !data/.gitkeep
 logs/*
 !logs/.gitkeep
+backups/
 
 __pycache__/
 *.pyc

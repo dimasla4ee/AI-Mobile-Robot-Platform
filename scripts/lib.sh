@@ -11,6 +11,21 @@ export LC_ALL=C.UTF-8
 
 IMAGES=(base ros2 applications)
 
+# Профили оборудования. Включаются переменными окружения:
+#   GPU=1     — NVIDIA Container Runtime (docker/docker-compose.gpu.yml)
+#   DEVICES=1 — USB и последовательные порты (docker/docker-compose.devices.yml)
+# По умолчанию оба выключены: платформа работает без GPU на любой машине.
+GPU="${GPU:-0}"
+DEVICES="${DEVICES:-0}"
+
+COMPOSE_ARGS=(-f "$COMPOSE_FILE")
+if [ "$GPU" = 1 ]; then
+    COMPOSE_ARGS+=(-f "${ROOT_DIR}/docker/docker-compose.gpu.yml")
+fi
+if [ "$DEVICES" = 1 ]; then
+    COMPOSE_ARGS+=(-f "${ROOT_DIR}/docker/docker-compose.devices.yml")
+fi
+
 log() {
     printf '[%s] %s\n' "$(date '+%H:%M:%S')" "$*"
 }
@@ -27,7 +42,7 @@ require_docker() {
 }
 
 compose() {
-    docker compose -f "$COMPOSE_FILE" "$@"
+    docker compose "${COMPOSE_ARGS[@]}" "$@"
 }
 
 image_exists() {
@@ -38,5 +53,5 @@ compose_exec() {
     local service="$1"
     shift
     timeout -k 5 "${EXEC_TIMEOUT:-15}" \
-        docker compose -f "$COMPOSE_FILE" exec -T "$service" "$@" </dev/null
+        docker compose "${COMPOSE_ARGS[@]}" exec -T "$service" "$@" </dev/null
 }

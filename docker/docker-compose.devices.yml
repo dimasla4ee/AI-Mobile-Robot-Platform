@@ -1,0 +1,29 @@
+# Профиль USB и последовательных портов.
+#
+# Подключается к основному файлу через scripts/lib.sh:
+#   DEVICES=1 ./scripts/start.sh
+# или через systemd:
+#   sudo ./scripts/install-service.sh --devices
+#
+# Контейнер не запустится, если указанного устройства нет на хосте,
+# поэтому включай профиль только при подключённом оборудовании.
+# Список устройств зависит от робота: ls /dev/ttyUSB* /dev/ttyACM* /dev/video*
+
+services:
+  robot-ros2:
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0   # USB-UART: лидар, драйвер моторов
+      - /dev/ttyACM0:/dev/ttyACM0   # USB CDC: контроллер
+      - /dev/video0:/dev/video0     # USB-камера
+    group_add:
+      - dialout
+      - video
+
+  robot-core:
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0
+      - /dev/ttyACM0:/dev/ttyACM0
+      - /dev/video0:/dev/video0
+    group_add:
+      - dialout
+      - video

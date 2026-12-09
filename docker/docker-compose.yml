@@ -9,6 +9,7 @@ services:
     network_mode: host
     ipc: host
     init: true
+    restart: unless-stopped
     healthcheck:
       test:
         - CMD
@@ -36,6 +37,7 @@ services:
       - ../config/environment.env
     network_mode: host
     init: true
+    restart: unless-stopped
     ipc: host
     healthcheck:
       test:
@@ -46,7 +48,7 @@ services:
         - >-
           import time, rclpy; rclpy.init(); n = rclpy.create_node('_health');
           time.sleep(2); names = [name for name, _ in n.get_node_names_and_namespaces()];
-          rclpy.shutdown(); raise SystemExit(0 if 'listener' in names else 'listener не найден, узлы: ' + ', '.join(names))
+          rclpy.shutdown(); raise SystemExit(0 if 'talker' in names else 'talker не найден, узлы: ' + ', '.join(names))
       interval: 15s
       timeout: 10s
       retries: 3

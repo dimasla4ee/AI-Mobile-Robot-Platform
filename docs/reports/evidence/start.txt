@@ -1,0 +1,8 @@
+[09:00:06] Запуск сервисов
+ Container robot-ros2 Running 
+ Container robot-core Running 
+ Container robot-ros2 Waiting 
+ Container robot-ros2 Healthy 
+NAME         IMAGE                         COMMAND                  SERVICE      CREATED        STATUS                  PORTS
+robot-core   ai-robot/applications:1.0.0   "/entrypoint.sh ros2…"   robot-core   11 hours ago   Up 11 hours (healthy)   
+robot-ros2   ai-robot/ros2:1.0.0           "/entrypoint.sh ros2…"   robot-ros2   11 hours ago   Up 11 hours (healthy)   

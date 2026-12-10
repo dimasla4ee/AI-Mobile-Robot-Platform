@@ -1,0 +1,10 @@
+robot-core  | [INFO] [1796893204.871179909] [talker]: Publishing: 'Hello World: 38425'
+robot-core  | [INFO] [1796893205.871368639] [talker]: Publishing: 'Hello World: 38426'
+robot-core  | [INFO] [1796893206.870373578] [talker]: Publishing: 'Hello World: 38427'
+robot-core  | [INFO] [1796893207.871530848] [talker]: Publishing: 'Hello World: 38428'
+robot-core  | [INFO] [1796893208.870403326] [talker]: Publishing: 'Hello World: 38429'
+robot-ros2  | [INFO] [1796893204.871883866] [listener]: I heard: [Hello World: 38425]
+robot-ros2  | [INFO] [1796893205.872168014] [listener]: I heard: [Hello World: 38426]
+robot-ros2  | [INFO] [1796893206.870522786] [listener]: I heard: [Hello World: 38427]
+robot-ros2  | [INFO] [1796893207.872175055] [listener]: I heard: [Hello World: 38428]
+robot-ros2  | [INFO] [1796893208.870877034] [listener]: I heard: [Hello World: 38429]

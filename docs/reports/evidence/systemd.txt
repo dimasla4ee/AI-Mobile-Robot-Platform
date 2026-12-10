@@ -1,0 +1,16 @@
+● robot-platform.service - AI Mobile Robot Platform (Docker Compose)
+     Loaded: loaded (/etc/systemd/system/robot-platform.service; enabled; preset: enabled)
+     Active: active (exited) since Wed 2026-12-09 16:44:15 UTC; 16h ago
+   Main PID: 1192 (code=exited, status=0/SUCCESS)
+        CPU: 239ms
+
+Dec 09 16:44:09 AI-Mobile-Platform start.sh[1326]:  Container robot-ros2 Starting
+Dec 09 16:44:09 AI-Mobile-Platform start.sh[1326]:  Container robot-ros2 Started
+Dec 09 16:44:09 AI-Mobile-Platform start.sh[1326]:  Container robot-ros2 Waiting
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1326]:  Container robot-ros2 Healthy
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1326]:  Container robot-core Starting
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1326]:  Container robot-core Started
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1558]: NAME         IMAGE                         COMMAND                  SERVICE      CREATED         STATUS                                     PORTS
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1558]: robot-core   ai-robot/applications:1.0.0   "/entrypoint.sh ros2…"   robot-core   6 seconds ago   Up Less than a second (health: starting)
+Dec 09 16:44:15 AI-Mobile-Platform start.sh[1558]: robot-ros2   ai-robot/ros2:1.0.0           "/entrypoint.sh ros2…"   robot-ros2   6 seconds ago   Up 5 seconds (healthy)
+Dec 09 16:44:15 AI-Mobile-Platform systemd[1]: Finished robot-platform.service - AI Mobile Robot Platform (Docker Compose).

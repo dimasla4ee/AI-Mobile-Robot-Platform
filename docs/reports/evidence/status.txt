@@ -1,0 +1,20 @@
+Платформа robot-platform, версия образов: 1.0.0
+Время: 2026-12-10 09:00:06
+
+=== Контейнеры ===
+ИМЯ         ОБРАЗ                       СОСТОЯНИЕ HEALTH  ВРЕМЯ
+robot-core  ai-robot/applications:1.0.0 running   healthy 10 ч 40 мин
+robot-ros2  ai-robot/ros2:1.0.0         running   healthy 10 ч 40 мин
+
+=== Сервисы ===
+  robot-ros2   работает
+  robot-core   работает
+
+=== ROS 2 ===
+    Узлы:
+    /listener
+    /talker
+    Топики:
+    /chatter  (издателей: 1, подписчиков: 1)
+    /parameter_events  (издателей: 3, подписчиков: 2)
+    /rosout  (издателей: 3, подписчиков: 0)

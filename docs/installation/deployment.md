@@ -1,18 +1,21 @@
 # Развёртывание платформы
-Инструкция описывает сборку, запуск и проверку платформы на машине разработки.
+
+Инструкция описывает установку, сборку, запуск, проверку и автозапуск платформы на машине разработки.
 Все команды выполняются из корня репозитория.
 
 Проверено на:
-- Ubuntu 24.04.5 LTS x86-64
+- Ubuntu 24.04.5 LTS aarch64 (виртуальная машина на Apple Silicon)
 - Docker Engine 29.10.1
 - Docker Compose v5.8.1
 - Docker Buildx v0.39.1
 
 ## 1. Требования
-- Linux x86-64 (проверено на Ubuntu 24.04.5 LTS).
-- Docker Engine, плагины `docker compose` и `docker buildx`.
+
+- Linux x86-64 или aarch64.
+- Docker Engine с плагинами `docker compose` и `docker buildx`.
 - Пользователь в группе `docker`.
-- 5 ГБ свободного места на диске.
+- Около 10 ГБ свободного места: три образа занимают около 4 ГБ, после multi-arch сборки — около 7 ГБ.
+- `qemu-user-static`, если нужно запускать образы второй архитектуры.
 
 ## 2. Получение исходников
 
@@ -24,116 +27,135 @@ git checkout feature/docker-platform
 
 После слияния ветки в `main` переключаться не нужно.
 
-## 3. Сборка образов
+## 3. Установка и сборка
 
 ```sh
-docker build --build-arg HOST_UID="$(id -u)" --build-arg HOST_GID="$(id -g)" \
-  -t ai-robot/base:1.0.0 -t ai-robot/base:dev \
-  -f docker/base/Dockerfile docker/base
-
-docker build -t ai-robot/ros2:1.0.0 -t ai-robot/ros2:dev \
-  -f docker/ros2/Dockerfile .
-
-docker build -t ai-robot/applications:1.0.0 -t ai-robot/applications:dev \
-  -f docker/applications/Dockerfile .
-
-docker images | grep ai-robot
+./scripts/install.sh
 ```
 
-`HOST_UID` и `HOST_GID` — идентификаторы пользователя. Благодаря этому файлы, которые контейнеры создают в `data/` и `logs/`, принадлежат пользователю, а не root.
+Скрипт проверяет Docker, Compose, Buildx и QEMU, создаёт каталоги `data/` и `logs/`, валидирует конфигурацию Compose и собирает образы.
 
-Первая сборка занимает несколько минут: скачивается родительский образ `ros:jazzy-ros-base-noble`.
+Первая сборка занимает несколько минут: скачивается родительский образ `ros:jazzy-ros-base-noble`, зафиксированный по digest.
 
-## 4. Проверка конфигурации
+Файлы, которые контейнеры создают в `data/` и `logs/`, принадлежат пользователю, а не root: его идентификаторы передаются в образ при сборке.
+
+## 4. Запуск, состояние, остановка
 
 ```sh
-docker compose -f docker/docker-compose.yml config
+./scripts/start.sh
+./scripts/status.sh
+./scripts/logs.sh --no-follow --tail 20
+./scripts/restart.sh
+./scripts/stop.sh
 ```
 
-Команда печатает итоговую конфигурацию. Если в файле ошибка или не найден `environment.env`, она сообщит об этом до запуска.
+`status.sh` показывает контейнеры, их состояние и healthcheck, время работы, сервисы и граф ROS 2.
 
-## 5. Запуск
+Ожидаемо: оба контейнера `running healthy`, узлы `/listener` и `/talker`, топик `/chatter` (издателей: 1, подписчиков: 1).
+
+## 5. Автозапуск через systemd
 
 ```sh
-docker compose -f docker/docker-compose.yml up -d
-docker compose -f docker/docker-compose.yml ps
+sudo ./scripts/install-service.sh
+systemctl status robot-platform --no-pager
+sudo systemctl restart robot-platform
 ```
 
-Оба контейнера должны быть в статусе `Up`.
+Скрипт создаёт юнит `robot-platform.service`, включает его и запускает платформу. Юнит вызывает те же `scripts/start.sh` и `scripts/stop.sh`.
 
-## 6. Проверка работы
+Проверено: перезапуск через `systemctl restart` и запуск после перезагрузки машины.
 
-### 6.1. Обмен сообщениями
+Удаление: `sudo ./scripts/install-service.sh --uninstall`.
+
+## 6. Мультиплатформенная сборка
 
 ```sh
-docker compose -f docker/docker-compose.yml logs --tail 5 robot-core
-docker compose -f docker/docker-compose.yml logs --tail 5 robot-ros2
+./scripts/build-multiarch.sh
 ```
 
-Ожидаемо: `robot-core` публикует `Hello World: N`, `robot-ros2` выводит `I heard: [Hello World: N]`.
+Скрипт собирает все три образа под `linux/amd64` и `linux/arm64` с тегами `1.0.0-multiarch` и в конце запускает контейнер под каждой архитектурой.
 
-### 6.2. Граф ROS 2
+Чтобы образ второй архитектуры запустился, нужна эмуляция:
 
 ```sh
-docker compose -f docker/docker-compose.yml exec robot-ros2 /entrypoint.sh ros2 node list
-docker compose -f docker/docker-compose.yml exec robot-ros2 /entrypoint.sh ros2 topic list
+sudo apt-get install -y qemu-user-static
+sudo systemctl restart systemd-binfmt
 ```
 
-Ожидаемо: узлы `/listener` и `/talker`, топики `/chatter`, `/parameter_events`, `/rosout`.
+Без пакета `qemu-user-static` регистрация эмуляции сбрасывается после перезагрузки.
 
-### 6.3. Переменные окружения и конфигурация
+## 7. Профили оборудования
+
+По умолчанию платформа работает без GPU и без доступа к устройствам. Профили включаются переменными окружения:
+
+| Переменная | Файл | Что добавляет |
+| --- | --- | --- |
+| `GPU=1` | `docker/docker-compose.gpu.yml` | `runtime: nvidia` и переменные `NVIDIA_*` |
+| `DEVICES=1` | `docker/docker-compose.devices.yml` | `/dev/ttyUSB0`, `/dev/ttyACM0`, `/dev/video0` и группы `dialout`, `video` |
 
 ```sh
-docker compose -f docker/docker-compose.yml exec robot-core env | grep -E 'ROS_DOMAIN_ID|RMW_IMPLEMENTATION|ROBOT_CONFIG'
-docker compose -f docker/docker-compose.yml exec robot-core cat /etc/robot/robot.yaml
+GPU=1 ./scripts/start.sh
+./scripts/gpu-check.sh
 ```
 
-### 6.4. Данные переживают перезапуск
+`gpu-check.sh` проверяет драйвер на хосте, наличие runtime `nvidia` в Docker и `nvidia-smi` внутри контейнера.
+
+На машине без NVIDIA Container Toolkit профиль GPU включать нельзя: контейнеры не запустятся. Профиль устройств требует, чтобы перечисленные устройства существовали на хосте.
+
+Проверено: рендеринг конфигурации обоих профилей и `gpu-check.sh` на машине без GPU. На реальном GPU и с реальными устройствами профили не проверялись.
+
+## 8. Тесты
 
 ```sh
-docker compose -f docker/docker-compose.yml exec robot-core sh -c 'echo "probe $(date -Is)" > /data/probe.txt'
-docker compose -f docker/docker-compose.yml down
-docker compose -f docker/docker-compose.yml up -d
-docker compose -f docker/docker-compose.yml exec robot-core cat /data/probe.txt
+./tests/run-all.sh
 ```
 
-Файл должен остаться с тем же содержимым. После проверки его можно удалить: `rm data/probe.txt`.
+Скрипт запускает платформу, прогоняет проверки образов, контейнеров, ROS 2 и восстановления, печатает PASS, FAIL или SKIP и записывает отчёт `docs/testing/test-report.md`.
 
-## 7. Остановка
+Результат на машине разработки: 51 PASS, 0 FAIL, 1 SKIP (GPU: на машине нет NVIDIA).
+
+Тесты перезапускают стек и занимают около двух минут. Код возврата не нулевой, если есть хотя бы один FAIL.
+
+## 9. Состав системы
+
+| Контейнер | Образ | Описание |
+| --- | --- | --- |
+| `robot-ros2` | `ai-robot/ros2:1.0.0` | Базовая ROS 2-среда, запускает `listener` |
+| `robot-core` | `ai-robot/applications:1.0.0` | Прикладные узлы, запускает `talker` |
+
+Общая конфигурация: `config/environment.env`, `config/robot.yaml`. Версии: `config/platform-versions.yaml`.
+
+Постоянные данные: `data/`, `logs/`.
+
+## 10. Ограничения текущей версии
+
+- На Jetson платформа не запускалась.
+- GPU на реальном оборудовании не проверялся.
+- Профиль устройств с реальными портами не проверялся.
+- Образ amd64 проверялся только под эмуляцией QEMU.
+- В `ros2_ws` нет пакетов: работают демонстрационные узлы `talker` и `listener`.
+
+## 11. Перенос на Jetson
+
+Процедура не проверялась на реальном Jetson. Ожидаемый порядок:
+
+1. Установить Ubuntu 24.04 и JetPack 7.2.1. Убедиться, что есть Docker Engine и плагины `docker compose` и `docker buildx`: `./scripts/install.sh` сообщит, если чего-то нет.
+2. Клонировать репозиторий и выполнить `./scripts/install.sh` — образы соберутся под `linux/arm64` нативно.
+3. Установить автозапуск с профилями: `sudo ./scripts/install-service.sh --gpu --devices`.
+4. Проверить GPU: `./scripts/gpu-check.sh`.
+5. Прогнать тесты: `GPU=1 ./tests/run-all.sh`.
+
+Альтернатива без сборки на Jetson — передать готовые образы:
 
 ```sh
-docker compose -f docker/docker-compose.yml down
+# на машине разработки
+docker save ai-robot/base:1.0.0 ai-robot/ros2:1.0.0 ai-robot/applications:1.0.0 | gzip > robot-platform.tar.gz
+scp robot-platform.tar.gz <user>@<jetson>:
+
+# на Jetson
+gunzip -c robot-platform.tar.gz | docker load
 ```
 
-## 8. Состав системы
+При передаче образов идентификаторы пользователя в них остаются от машины сборки.
 
-| Контейнер    | Образ                         | Описание                                  |
-| ------------ | ----------------------------- | ----------------------------------------- |
-| `robot-ros2` | `ai-robot/ros2:1.0.0`         | Базовая ROS 2-среда, запускает `listener` |
-| `robot-core` | `ai-robot/applications:1.0.0` | Прикладные узлы, запускает `talker`       |
-
-Общая конфигурация: 
-- `config/environment.env`,
-- `config/robot.yaml`.
-
-Постоянные данные:
-- `data/`,
-- `logs/`.
-
-## 9. Ограничения текущей версии
-- Проверено только на x86-64. Сборка под ARM64 и запуск на Jetson ещё не выполнялись.
-- GPU не подключён: контейнеры работают на CPU.
-- Healthcheck и автоматический перезапуск не настроены.
-- Скрипты управления в `scripts/` ещё не написаны, команды выполняются вручную.
-- В `ros2_ws` пока нет пакетов: вместо них работают демонстрационные узлы `talker` и `listener` из `ros-jazzy-demo-nodes-cpp`.
-
-## 10. Перенос на Jetson
-Процедура ещё не проверялась. План:
-
-1. Собрать образы под `linux/arm64` на машине разработки.
-2. Передать их на Jetson: `docker save` → `scp` → `docker load`.
-3. Скопировать на Jetson `docker/` и `config/`, создать `data/` и `logs/`.
-4. Запустить `docker compose up -d` и выполнить проверки из раздела 6.
-5. Подключить GPU через NVIDIA Container Toolkit.
-
-Раздел будет заменён проверенной инструкцией после ARM64-сборки.
+Раздел будет заменён проверенной инструкцией после запуска на Jetson.

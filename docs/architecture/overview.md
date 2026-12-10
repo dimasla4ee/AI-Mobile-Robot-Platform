@@ -30,7 +30,21 @@ Docker Engine — это технология контейнеризации д�
 
 Docker Compose — это инструмент для запуска приложений, состоящих из нескольких контейнеров. Крупное приложение можно разбить на несколько отдельных контейнеров и удобно конфигурировать их при помощи `docker-compose.yml`. Без Docker Compose контейнеры придётся запускать и конфигурировать отдельно и вручную.
 
-## 5. Источники
+## 5. ARM64-контейнеризация
+NVIDIA Jetson Orin NX работает на архитектуре ARM64 (aarch64), поэтому образы платформы должны быть собраны под `linux/arm64`. Контейнеры используют ядро хоста, поэтому образ одной архитектуры не запускается на хосте другой архитектуры без эмуляции.
+
+Docker Buildx собирает мультиплатформенный образ одной командой с флагом `--platform linux/amd64,linux/arm64`. Такой образ содержит список манифестов для разных архитектур, и Docker выбирает вариант под архитектуру хоста.
+
+Сборку и запуск под чужую архитектуру можно выполнить через эмуляцию QEMU. Эмуляция медленнее нативной сборки и подтверждает только архитектуру образа, но не работу драйверов, GPU и периферии.
+
+## 6. NVIDIA Container Runtime
+NVIDIA Container Toolkit — набор библиотек и утилит, который позволяет собирать и запускать контейнеры с ускорением на GPU. В него входят NVIDIA Container Runtime, утилита `nvidia-ctk`, хуки и библиотека `libnvidia-container`.
+
+NVIDIA Container Runtime — обёртка над низкоуровневым OCI-рантаймом, например runc. При создании контейнера он изменяет спецификацию OCI, добавляя доступ к GPU, и передаёт команду низкоуровневому рантайму. Чтобы Docker использовал этот рантайм, его регистрируют в `/etc/docker/daemon.json` командой `nvidia-ctk runtime configure --runtime=docker`.
+
+На Jetson NVIDIA Container Toolkit входит в состав JetPack. Флаг `--gpus` совместим только с режимом `legacy` рантайма, в остальных режимах рантайм указывается явно. Поэтому в платформе используется `runtime: nvidia`.
+
+## 7. Источники
 1. Docker Engine | Docker Docs URL: https://docs.docker.com/engine/ (дата обращения: 2026-12-04)
 2. Docker Compose | Docker Docs URL: https://docs.docker.com/compose/ (дата обращения: 2026-12-04)
 3. kirakirap, Docker для начинающих: что это такое и как пользоваться / Хабр URL: https://habr.com/ru/companies/netologyru/articles/967546/ (дата обращения: 2026-12-04)
@@ -38,3 +52,7 @@ Docker Compose — это инструмент для запуска прило�
 5. What is Fast DDS? - 3.6.3 / 3.8.0.1 Pro URL: https://fast-dds.docs.eprosima.com/en/latest/02-formalia/titlepage.html (дата обращения: 2026-12-04)
 6. JetPack Stack for NVIDIA Jetson | NVIDIA Developer URL: https://developer.nvidia.com/embedded/jetpack (дата обращения: 2026-12-04)
 7. Jetson Linux | NVIDIA Developer URL: https://developer.nvidia.com/embedded/jetson-linux-r3643 (дата обращения: 2026-12-04)
+8. Multi-platform builds | Docker Docs URL: https://docs.docker.com/build/building/multi-platform/ (дата обращения: 2026-12-10)
+9. Overview — NVIDIA Container Toolkit URL: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/index.html (дата обращения: 2026-12-10)
+10. Installing the NVIDIA Container Toolkit URL: https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html (дата обращения: 2026-12-10)
+11. nvidia-container-runtime command — NVIDIA/nvidia-container-toolkit URL: https://pkg.go.dev/github.com/NVIDIA/nvidia-container-toolkit/cmd/nvidia-container-runtime (дата обращения: 2026-12-10)
